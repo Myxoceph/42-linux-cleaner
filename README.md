@@ -1,53 +1,37 @@
-# 🧹 Mclean - The Ultimate 42 Cleaner
+# mclean
 
-**Mclean** is a powerful and efficient shell script that helps you reclaim disk space by cleaning cache files from various applications. It is specifically designed for Ecole 42 computers.
+A one-file Bash script that frees disk space on the **42 Linux workstations** by clearing application caches. The machines run most desktop apps as Flatpaks with a small home quota, so caches fill it up fast; `mclean` clears them in a few seconds and tells you how much space it recovered.
 
-## ✨ Features
-- 🚀 Cleans cache for:
-  - **Google Chrome**
-  - **Spotify**
-  - **Visual Studio Code**
-  - **Discord**
-  - **Brave Browser**
-  - **Firefox**
-  - **NPM & Bun**
-- 🏎️ Blazing fast execution
-- 🔧 No dependencies required
-- 🛡️ Safe and effective cleanup
+## What it cleans
 
-## 📥 Installation
-Run the following command in your terminal:
-```sh
-curl -fsSL https://raw.githubusercontent.com/Myxoceph/42-linux-cleaner/main/mclean.sh -o ~/mclean.sh && chmod +x ~/mclean.sh && echo 'alias mclean="$HOME/mclean.sh"' | tee -a ~/.bashrc ~/.zshrc && source ~/.bashrc || source ~/.zshrc
+| Application | What is removed |
+|---|---|
+| Google Chrome (Flatpak) | cache, component and extension caches, Service Worker caches, File System storage (all profiles) |
+| Brave (Flatpak) | cache, shader caches, media cache, crash reports, debug log, **and browsing History, Top Sites and Favicons** |
+| VS Code | caches, cached data and downloaded extension packages |
+| Discord, Spotify, Firefox (Flatpak) | caches |
+| npm, Bun | package caches (`~/.npm/_cacache`, `~/.bun/install/cache`) |
+| Every Flatpak app | `~/.var/app/*/cache` |
+| System | `~/.cache` and the Trash (`~/.local/share/Trash`) |
+
+> **Note:** for Brave it also deletes your browsing history and the new-tab "Top Sites". Remove those lines from `cache_directories` in `mclean.sh` if you want to keep them.
+
+The script asks for confirmation before deleting anything (`Y/n`), then prints each folder it cleaned and the total space saved.
+
+## Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Myxoceph/42-linux-cleaner/main/mclean.sh -o ~/mclean.sh
+chmod +x ~/mclean.sh
+echo 'alias mclean="$HOME/mclean.sh"' >> ~/.zshrc     # or ~/.bashrc
 ```
 
-Now you can use `mclean` from anywhere! 🎉
+Open a new terminal (or `source` the file you edited), then run:
 
-## 🚀 Usage
-To clean caches instantly, run:
-```sh
+```bash
 mclean
 ```
 
-## 🔍 What Does It Clean?
-| Application         | Cache Paths                                      |
-|--------------------|-------------------------------------------------|
-| **Google Chrome**  | Various cache locations in `~/.var/app/com.google.Chrome/` |
-| **Spotify**        | `~/.var/app/com.spotify.Client/cache/`          |
-| **VS Code**        | Multiple cache directories in `~/.var/app/com.visualstudio.code/` |
-| **Discord**        | `~/.var/app/com.discordapp.Discord/cache/`      |
-| **Brave Browser**  | Various cache locations in `~/.var/app/com.brave.Browser/` |
-| **Firefox**        | `~/.var/app/org.mozilla.firefox/cache/`         |
-| **NPM & Bun**      | `~/.npm/_cacache/`, `~/.bun/install/cache/`     |
-| **Trash & System** | `~/.local/share/Trash/`, `~/.cache/`            |
+## Customising
 
-## 🛠️ Customization
-Feel free to edit `mclean.sh` to add/remove cache locations according to your needs!
-
-## 📜 License
-This project is licensed under the MIT License. Modify and share freely!
-
-## 💡 Contributing
-Suggestions or improvements? Open an issue or submit a pull request! 🙌
-
-
+All paths are in the `cache_directories` array at the top of `mclean.sh`. Add or remove entries to choose what gets cleaned; only paths that exist are touched.
